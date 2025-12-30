@@ -1,0 +1,323 @@
+<template>
+    <div class="w-full h-full flex rounded-[35px] bg-white Roboto">
+        <div class="content w-[850px] pt-[61px] pl-[63px] pr-[60px] flex flex-col">
+            <div class="graphic w-full flex flex-col">
+                <div class="graphic-header w-full flex flex-col gap-3">
+                    <div class="graphic-header-part1 flex w-full justify-between items-center">
+                        <h2 class="Roboto text-[36px] font-semibold">Dashboard</h2>
+                        <button
+                            class="w-[72px] outline-none cursor-pointer h-[70px] shadow-[0_1px_4px_0_rgb(0_0_0/0.3)] rounded-full flex justify-center items-center">
+                            <img src="@public/img/Layouts/Dashboard/plus.svg" alt="">
+                        </button>
+                    </div>
+                    <div class="graphic-header-part2 text-[#7D7D7D] text-[16px] flex justify-start w-full">
+                        1 ноября 2024 - 1 ноября 2025
+                    </div>
+                </div>
+
+            </div>
+            <div class="chart-container">
+                <div class="chart-wrapper">
+                    <canvas ref="chartCanvas"></canvas>
+                </div>
+            </div>
+            <div class="last-operation w-full flex flex-col gap-[23px]">
+                <div class="last-operation-header flex justify-between items-center w-full h-[41px]">
+                    <h3 class="last-operation-title text-[24px]  font-semibold">
+                        Сегодня
+                    </h3>
+                    <span class="text-[#7D7D7D] text-[20px]">
+                        834,00
+                    </span>
+                </div>
+                <div class="last-operation-content flex flex-col gap-[30px] w-full h-full">
+                    <div class="operation h-[100px] flex justify-between items-center">
+                        <div class="operation_wrapper flex items-center gap-8">
+                            <img src="@public/img/Layouts/Dashboard/magnit.jpeg" alt=""
+                                class="operation-img object-cover w-[100px] h-[100px] rounded-full">
+                            <div class="info flex flex-col gap-[23px]">
+                                <h4 class="text-[24px] font-semibold">Магнит</h4>
+                                <div class="bread text-[#7D7D7D] text-[16px] flex items-center gap-[5px]">
+                                    <span>12:06</span>
+                                    <span>*</span>
+                                    <span>Т-Банк</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="price flex font-semibold h-full text-center items-center">
+                            -278,00
+                        </div>
+                    </div>
+                    <div class="operation h-[100px] flex justify-between items-center">
+                        <div class="operation_wrapper flex items-center gap-8">
+                            <img src="@public/img/Layouts/Dashboard/magnit.jpeg" alt=""
+                                class="operation-img object-cover w-[100px] h-[100px] rounded-full">
+                            <div class="info flex flex-col gap-[23px]">
+                                <h4 class="text-[24px] font-semibold">Магнит</h4>
+                                <div class="bread text-[#7D7D7D] text-[16px] flex items-center gap-[5px]">
+                                    <span>12:06</span>
+                                    <span>*</span>
+                                    <span>Т-Банк</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="price flex font-semibold h-full text-center items-center">
+                            -278,00
+                        </div>
+                    </div>
+                    <div class="operation h-[100px] flex justify-between items-center">
+                        <div class="operation_wrapper flex items-center gap-8">
+                            <img src="@public/img/Layouts/Dashboard/magnit.jpeg" alt=""
+                                class="operation-img object-cover w-[100px] h-[100px] rounded-full">
+                            <div class="info flex flex-col gap-[23px]">
+                                <h4 class="text-[24px] font-semibold">Магнит</h4>
+                                <div class="bread text-[#7D7D7D] text-[16px] flex items-center gap-[5px]">
+                                    <span>12:06</span>
+                                    <span>*</span>
+                                    <span>Т-Банк</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="price flex font-semibold h-full text-center items-center">
+                            -278,00
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="aside pt-[62px] flex flex-col gap-[63px] pl-[49px] w-[586px] bg-[#FAFAFC]">
+
+            <h2 class="aside-title font-semibold text-[32px]">
+                Куда уходят деньги?
+            </h2>
+            <div class="aside-content flex flex-col gap-[180px]">
+                <div class="progress-list w-[424px] flex flex-col gap-5">
+                    <div class="progress-item flex flex-col gap-[13px] w-full">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-semibold text-[24px] text-[#7D7D7D] font-roboto">Транспорт</span>
+                        </div>
+
+                        <div class="progress flex items-center gap-[7px]">
+                            <div class="w-full h-3.5 bg-[#EDEFF2] rounded-full overflow-hidden">
+                                <div class="h-full bg-[#37B692] rounded-full transition-all duration-500 ease-out"
+                                    :style="{ width: getPercentage() + '%' }"></div>
+
+                            </div>
+                            <span class="text-[20px] font-semibold text-[#7D7D7D] font-roboto">{{ getPercentage() }}%</span>
+
+                        </div>
+
+                    </div>
+                    <div class="progress-item flex flex-col gap-[13px] w-full">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-semibold text-[24px] text-[#7D7D7D] font-roboto">Транспорт</span>
+                        </div>
+
+                        <div class="progress flex items-center gap-[7px]">
+                            <div class="w-full h-3.5 bg-[#EDEFF2] rounded-full overflow-hidden">
+                                <div class="h-full bg-[#37B692] rounded-full transition-all duration-500 ease-out"
+                                    :style="{ width: getPercentage() + '%' }"></div>
+
+                            </div>
+                            <span class="text-[20px] font-semibold text-[#7D7D7D] font-roboto">{{ getPercentage() }}%</span>
+
+                        </div>
+
+                    </div>
+                    <div class="progress-item flex flex-col gap-[13px] w-full">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-semibold text-[24px] text-[#7D7D7D] font-roboto">Транспорт</span>
+                        </div>
+
+                        <div class="progress flex items-center gap-[7px]">
+                            <div class="w-full h-3.5 bg-[#EDEFF2] rounded-full overflow-hidden">
+                                <div class="h-full bg-[#37B692] rounded-full transition-all duration-500 ease-out"
+                                    :style="{ width: getPercentage() + '%' }"></div>
+
+                            </div>
+                            <span class="text-[20px] font-semibold text-[#7D7D7D] font-roboto">{{ getPercentage() }}%</span>
+
+                        </div>
+
+                    </div>
+                    <div class="progress-item flex flex-col gap-[13px] w-full">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-[24px] text-[#7D7D7D] font-roboto">Транспорт</span>
+                        </div>
+
+                        <div class="progress flex items-center gap-[7px]">
+                            <div class="w-full h-3.5 bg-[#EDEFF2] rounded-full overflow-hidden">
+                                <div class="h-full bg-[#37B692] rounded-full transition-all duration-500 ease-out"
+                                    :style="{ width: getPercentage() + '%' }"></div>
+
+                            </div>
+                            <span class="text-[20px] font-semibold text-[#7D7D7D] font-roboto">{{ getPercentage() }}%</span>
+
+                        </div>
+
+                    </div>
+                    <div class="progress-item flex flex-col gap-[13px] w-full">
+                        <div class="flex justify-between items-center">
+                            <span class=" font-semibold text-[24px] text-[#7D7D7D] font-roboto">Транспорт</span>
+                        </div>
+
+                        <div class="progress flex items-center gap-[7px]">
+                            <div class="w-full h-3.5 bg-[#EDEFF2] rounded-full overflow-hidden">
+                                <div class="h-full bg-[#37B692] rounded-full transition-all duration-500 ease-out"
+                                    :style="{ width: getPercentage() + '%' }"></div>
+
+                            </div>
+                            <span class="text-[20px] font-semibold text-[#7D7D7D] font-roboto">{{ getPercentage() }}%</span>
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="bySova w-full items-end flex justify-center text-[20px] text-[#9CA5A9]">by sova_v_kosmose</div>
+            </div>
+
+
+
+
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import Chart from 'chart.js/auto'
+
+const chartCanvas = ref(null)
+const spent = ref(null)
+const limit = ref(null)
+
+spent.value = 2000;
+limit.value = 5000;
+
+const getPercentage = () => {
+    const calculated = (spent.value / limit.value) * 100
+    return Math.min(Math.round(calculated), 100)
+}
+onMounted(() => {
+    const ctx = chartCanvas.value.getContext('2d')
+
+    // Данные для 13 месяцев (от 11.24 до 11.25)
+    const labels = ['11.24', '12.24', '01.25', '02.25', '03.25', '04.25', '05.25', '06.25', '07.25', '08.25', '09.25', '10.25', '11.25']
+
+    // Пример данных - замените на реальные
+    const data = [45000, 52000, 48000, 61000, 55000, 67000, 72000, 68000, 75000, 71000, 78000, 82000, 79000]
+
+    // Определяем текущий месяц (для примера - 6-й месяц)
+    const currentMonthIndex = 12 // Май 2025
+
+    // Создаем массив цветов
+    const backgroundColors = labels.map((_, index) =>
+        index === currentMonthIndex ? '#137CF9' : '#D0E4FD'
+    )
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: backgroundColors,
+                borderWidth: 0,
+                borderRadius: 6, // Закругленные углы колонок
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false // Скрываем легенду
+                },
+                tooltip: {
+                    backgroundColor: '#333',
+                    titleFont: {
+                        family: 'Roboto',
+                        size: 12
+                    },
+                    bodyFont: {
+                        family: 'Roboto',
+                        size: 14
+                    },
+                    padding: 12,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function (context) {
+                            return `${context.parsed.y.toLocaleString('ru-RU')} ₽`
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            family: 'Roboto',
+                            size: 14,
+                            weight: '600'
+                        },
+                        color: '#7D7D7D'
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#F0F0F0',
+                        drawBorder: false
+                    },
+                    border: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            family: 'Roboto',
+                            size: 12
+                        },
+                        color: '#7D7D7D',
+                        callback: function (value) {
+                            if (value >= 1000) {
+                                return (value / 1000) + 'k'
+                            }
+                            return value
+                        }
+                    }
+                }
+            },
+            // Настройки анимации
+            animation: {
+                duration: 1000,
+                easing: 'easeOutQuart'
+            }
+        }
+    })
+})
+</script>
+
+<style scoped>
+.last-operation-header {
+    background: url(../../../public/img/Layouts/Dashboard/lane.svg) no-repeat 50% 100%;
+}
+
+.chart-container {
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 24px;
+    padding-left: 0;
+    width: 100%;
+}
+
+.chart-wrapper {
+    position: relative;
+    height: 200px;
+    width: 100%;
+}
+</style>

@@ -1,0 +1,609 @@
+<template>
+  <div class="analytics-container">
+    <!-- Заголовок и фильтры -->
+    <header class="analytics-header">
+      <h1>Аналитика финансов</h1>
+      <div class="filters">
+        <select v-model="selectedPeriod" @change="loadAnalyticsData">
+          <option value="month">Текущий месяц</option>
+          <option value="quarter">Квартал</option>
+          <option value="year">Год</option>
+          <option value="custom">Произвольный период</option>
+        </select>
+        
+        <select v-model="selectedAccount" @change="loadAnalyticsData">
+          <option value="all">Все счета</option>
+          <option v-for="account in accounts" :key="account.id" :value="account.id">
+            {{ account.name }}
+          </option>
+        </select>
+        
+        <button class="export-btn" @click="exportData">
+          📊 Экспорт
+        </button>
+      </div>
+    </header>
+
+    <!-- Основные метрики -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-title">Общие доходы</div>
+        <div class="metric-value income">{{ formatMoney(metrics.totalIncome) }} ₽</div>
+        <div class="metric-change positive">+12% с прошлого месяца</div>
+      </div>
+      
+      <div class="metric-card">
+        <div class="metric-title">Общие расходы</div>
+        <div class="metric-value expense">{{ formatMoney(metrics.totalExpenses) }} ₽</div>
+        <div class="metric-change negative">+8% с прошлого месяца</div>
+      </div>
+      
+      <div class="metric-card">
+        <div class="metric-title">Чистый остаток</div>
+        <div class="metric-value savings">{{ formatMoney(metrics.netSavings) }} ₽</div>
+        <div class="metric-change positive">+15% с прошлого месяца</div>
+      </div>
+      
+      <div class="metric-card">
+        <div class="metric-title">Экономия</div>
+        <div class="metric-value">{{ metrics.savingsRate }}%</div>
+        <div class="metric-change positive">Цель: 20%</div>
+      </div>
+    </div>
+
+    <!-- Основные графики -->
+    <div class="charts-grid">
+      <!-- Динамика доходов/расходов -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Динамика доходов и расходов</h3>
+          <select v-model="trendPeriod" @change="updateTrendChart">
+            <option value="6">6 месяцев</option>
+            <option value="12">12 месяцев</option>
+          </select>
+        </div>
+        <div class="chart-container">
+          <canvas ref="trendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Расходы по категориям -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Расходы по категориям</h3>
+          <button @click="toggleChartType">
+            {{ chartType === 'pie' ? '📊 Столбцы' : '📈 Круговая' }}
+          </button>
+        </div>
+        <div class="chart-container">
+          <canvas ref="categoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Детальная аналитика -->
+    <div class="detailed-analytics">
+      <!-- Сравнение периодов -->
+      <div class="analytics-section">
+        <h3>Сравнение с предыдущим периодом</h3>
+        <div class="comparison-grid">
+          <div v-for="item in comparisonData" :key="item.category" class="comparison-item">
+            <div class="category-name">{{ item.category }}</div>
+            <div class="amounts">
+              <span class="current">{{ formatMoney(item.current) }} ₽</span>
+              <span :class="item.change >= 0 ? 'positive' : 'negative'">
+                {{ item.change >= 0 ? '↑' : '↓' }} {{ Math.abs(item.change) }}%
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Бюджетная аналитика -->
+      <div class="analytics-section">
+        <h3>Прогресс по бюджетам</h3>
+        <div class="budgets-list">
+          <div v-for="budget in budgets" :key="budget.id" class="budget-item">
+            <div class="budget-info">
+              <span class="budget-category">{{ budget.category }}</span>
+              <span class="budget-amount">{{ budget.spent }} / {{ budget.limit }} ₽</span>
+            </div>
+            <div class="progress-bar">
+              <div 
+                class="progress-fill" 
+                :class="{ 'over-budget': budget.percentage > 100 }"
+                :style="{ width: Math.min(budget.percentage, 100) + '%' }"
+              ></div>
+            </div>
+            <div class="budget-percentage">{{ budget.percentage }}%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Топ транзакций -->
+      <div class="analytics-section">
+        <h3>Самые крупные расходы</h3>
+        <div class="top-transactions">
+          <div v-for="transaction in topTransactions" :key="transaction.id" class="transaction-item">
+            <div class="transaction-icon" :style="{ backgroundColor: transaction.color }">
+              {{ transaction.icon }}
+            </div>
+            <div class="transaction-details">
+              <div class="transaction-name">{{ transaction.name }}</div>
+              <div class="transaction-date">{{ transaction.date }}</div>
+            </div>
+            <div class="transaction-amount expense">{{ transaction.amount }} ₽</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, watch } from 'vue'
+import Chart from 'chart.js/auto'
+
+const selectedPeriod = ref('month')
+const selectedAccount = ref('all')
+const trendPeriod = ref('6')
+const chartType = ref('pie')
+
+const metrics = ref({
+  totalIncome: 85200,
+  totalExpenses: 42150,
+  netSavings: 43050,
+  savingsRate: 50.5
+})
+
+const accounts = ref([
+  { id: 1, name: 'Тинькофф •••• 4578' },
+  { id: 2, name: 'Сбербанк •••• 1234' }
+])
+
+const comparisonData = ref([
+  { category: 'Продукты', current: 12500, change: 8 },
+  { category: 'Транспорт', current: 6200, change: -5 },
+  { category: 'Развлечения', current: 4500, change: 15 },
+  { category: 'Жилье', current: 25000, change: 0 }
+])
+
+const budgets = ref([
+  { id: 1, category: 'Продукты', spent: 12500, limit: 15000, percentage: 83 },
+  { id: 2, category: 'Транспорт', spent: 6200, limit: 8000, percentage: 78 },
+  { id: 3, category: 'Развлечения', spent: 4500, limit: 5000, percentage: 90 }
+])
+
+const topTransactions = ref([
+  { id: 1, name: 'Аренда квартиры', amount: 25000, date: '5 апр', color: '#9b59b6', icon: '🏠' },
+  { id: 2, name: 'Ремонт автомобиля', amount: 15000, date: '15 апр', color: '#e67e22', icon: '🚗' },
+  { id: 3, name: 'Оплата обучения', amount: 12000, date: '1 апр', color: '#3498db', icon: '🎓' }
+])
+
+const trendChart = ref(null)
+const categoryChart = ref(null)
+
+const formatMoney = (amount) => {
+  return amount.toLocaleString('ru-RU')
+}
+
+const loadAnalyticsData = () => {
+  console.log('Загрузка данных для:', selectedPeriod.value, selectedAccount.value)
+  // Здесь будет API запрос для загрузки данных
+}
+
+const updateTrendChart = () => {
+  initTrendChart()
+}
+
+const toggleChartType = () => {
+  chartType.value = chartType.value === 'pie' ? 'bar' : 'pie'
+  initCategoryChart()
+}
+
+const exportData = () => {
+  console.log('Экспорт данных аналитики')
+}
+
+const initTrendChart = () => {
+  const ctx = trendChart.value.getContext('2d')
+  
+  const months = trendPeriod.value === '6' 
+    ? ['Нояб', 'Дек', 'Янв', 'Фев', 'Мар', 'Апр']
+    : ['Июл', 'Авг', 'Сен', 'Окт', 'Нояб', 'Дек', 'Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн']
+
+  const incomeData = trendPeriod.value === '6'
+    ? [58000, 62000, 65000, 72000, 80000, 85200]
+    : [60000, 62000, 58000, 59000, 62000, 65000, 72000, 80000, 85200, 0, 0, 0]
+
+  const expenseData = trendPeriod.value === '6'
+    ? [35000, 38000, 38000, 41000, 39500, 42150]
+    : [32000, 34000, 35000, 36000, 38000, 38000, 41000, 39500, 42150, 0, 0, 0]
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        {
+          label: 'Доходы',
+          data: incomeData,
+          borderColor: '#2ecc71',
+          backgroundColor: 'rgba(46, 204, 113, 0.1)',
+          tension: 0.3,
+          fill: true
+        },
+        {
+          label: 'Расходы',
+          data: expenseData,
+          borderColor: '#e74c3c',
+          backgroundColor: 'rgba(231, 76, 60, 0.1)',
+          tension: 0.3,
+          fill: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'top',
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            callback: function(value) {
+              return value.toLocaleString('ru-RU') + ' ₽'
+            }
+          }
+        }
+      }
+    }
+  })
+}
+
+const initCategoryChart = () => {
+  const ctx = categoryChart.value.getContext('2d')
+  
+  const data = {
+    labels: ['Продукты', 'Транспорт', 'Развлечения', 'Жилье', 'Здоровье', 'Одежда'],
+    datasets: [{
+      data: [12500, 6200, 4500, 25000, 3500, 2800],
+      backgroundColor: [
+        '#D1E4FB', '#A3C9F7', '#75AEF3', 
+        '#4A90E2', '#357ABD', '#2C5F99'
+      ],
+      borderWidth: 0
+    }]
+  }
+
+  new Chart(ctx, {
+    type: chartType.value,
+    data: data,
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: chartType.value === 'pie' ? 'right' : 'top'
+        }
+      }
+    }
+  })
+}
+
+onMounted(() => {
+  initTrendChart()
+  initCategoryChart()
+})
+</script>
+
+<style scoped>
+.analytics-container {
+  background-color: #101010;
+  min-height: 100vh;
+  padding: 20px;
+  color: #fff;
+}
+
+.analytics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.analytics-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.filters {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.filters select {
+  background: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.export-btn {
+  background: #D1E4FB;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.metric-card {
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 20px;
+  color: #333;
+}
+
+.metric-title {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.metric-value {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.metric-value.income {
+  color: #2ecc71;
+}
+
+.metric-value.expense {
+  color: #e74c3c;
+}
+
+.metric-value.savings {
+  color: #3498db;
+}
+
+.metric-change {
+  font-size: 12px;
+}
+
+.metric-change.positive {
+  color: #2ecc71;
+}
+
+.metric-change.negative {
+  color: #e74c3c;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.chart-card {
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 20px;
+  color: #333;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.chart-header h3 {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.chart-header select, .chart-header button {
+  background: #D1E4FB;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chart-container {
+  height: 300px;
+}
+
+.detailed-analytics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.analytics-section {
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 20px;
+  color: #333;
+}
+
+.analytics-section h3 {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.comparison-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.comparison-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.comparison-item:last-child {
+  border-bottom: none;
+}
+
+.category-name {
+  font-weight: 500;
+}
+
+.amounts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.current {
+  font-weight: 500;
+}
+
+.positive {
+  color: #2ecc71;
+  font-size: 12px;
+}
+
+.negative {
+  color: #e74c3c;
+  font-size: 12px;
+}
+
+.budgets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.budget-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.budget-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.budget-category {
+  font-weight: 500;
+}
+
+.progress-bar {
+  height: 8px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #D1E4FB;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.progress-fill.over-budget {
+  background: #e74c3c;
+}
+
+.budget-percentage {
+  font-size: 12px;
+  color: #666;
+  text-align: right;
+}
+
+.top-transactions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.transaction-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.transaction-item:last-child {
+  border-bottom: none;
+}
+
+.transaction-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.transaction-details {
+  flex: 1;
+}
+
+.transaction-name {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.transaction-date {
+  font-size: 12px;
+  color: #666;
+}
+
+.transaction-amount {
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .analytics-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+  
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .detailed-analytics {
+    grid-template-columns: 1fr;
+  }
+  
+  .filters {
+    flex-wrap: wrap;
+  }
+}
+</style>

@@ -1,0 +1,37 @@
+<template>
+<section class="w-screen h-screen bg-[#101010] flex gap-[72px] justify-between py-[39px] px-[100px]">
+    <div class="aside flex flex-col gap-[106px] pt-8">
+        <div class="user_info w-full flex flex-col gap-[15px]">
+            <img class="w-[100px] h-[100px]" src="" alt="">
+            <span class="Roboto text-[36px] w-full text-white font-semibold">User's name</span>
+            <span class="Roboto text-[20px] text-[#7D7D7D] font-semibold">user@gmail.com</span>            
+        </div>
+        <div class="tracker-panel flex flex-col gap-[30px] text-[24px] font-semibold text-[#7D7D7D]">
+            <span @click="choseTab('dashboard')" :class="activeTab == 'dashboard' ? 'text-[#F2F2F2] cursor-pointer' : ' cursor-pointer' ">Dashboard</span>
+            <span @click="choseTab('operation')" :class="activeTab == 'operation' ? 'text-[#F2F2F2] cursor-pointer' : ' cursor-pointer' ">Операции</span>
+            <span @click="choseTab('accounts')" :class="activeTab == 'accounts' ? 'text-[#F2F2F2] cursor-pointer' : ' cursor-pointer' ">Счета</span>
+            <span @click="choseTab('analytics')" :class="activeTab == 'analytics' ? 'text-[#F2F2F2] cursor-pointer' : ' cursor-pointer' ">Аналитика</span>
+            <span @click="choseTab('recurring')" :class="activeTab == 'recurring' ? 'text-[#F2F2F2] cursor-pointer' : ' cursor-pointer' ">Платежи</span>
+            <span @click="choseTab('goals')" :class="activeTab == 'goals' ? 'text-[#F2F2F2] cursor-pointer' : 'cursor-pointer' ">Цели</span>
+        </div>
+    </div>
+    <Dashboard></Dashboard>
+</section>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import Dashboard from '../../Layouts/Dashboard.vue';
+
+let activeTab = ref([]);
+activeTab.value = "dashboard"
+
+function choseTab(tab) {
+    activeTab.value = " ";
+    activeTab.value = tab;
+}
+</script>
+
+<style scoped>
+
+</style>
