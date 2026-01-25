@@ -29,9 +29,35 @@
                         </span>                        
                     </div>
                 </div>
-                <data class="w-[724px] h-[121px] bg-white shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px]">
-
-                </data>
+                <div class="w-[724px] h-[121px] bg-white shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px] flex flex-col pt-[15px] pb-[12px] pl-[12px] pr-[9px]">
+                    <div class="this_block_up">
+                        <div class="block_up_content flex justify-between items-center h-[30px] w-full">
+                            <div class="block_up_content_left h-full flex gap-[5px]">
+                                <div class="bank_icon rounded-[6px] bg-[#FFDD2D] w-[30px] h-[30px] flex justify-center items-center">
+                                    <img class="w-5 h-5" src="@public/img/Layouts/Accounts/T-Bank.svg" alt="bank.svg">
+                                </div>
+                                <div class="bank_content flex flex-col">
+                                    <span class="bank_name text-[14px]">
+                                        { bank.name }
+                                    </span>
+                                    <span class="type_card text-[10px] text-[#7D7D7D]">
+                                        Дебетовая карта
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="block_up_content_right flex items-center h-full">
+                                <span class="text-[16px]">50000</span>
+                            </div>
+                            
+                        </div>
+                    </div>
+                    <img class="w-full mt-[12px]" src="@public/img/Layouts/Dashboard/lane.svg" alt="">
+                    <div class="this_block_down flex justify-between pt-5 text-[16px]">
+                        <button class="outline-none w-[164px] h-[33px] cursor-pointer bg-[#DBFCE7] text-[#008236] rounded-[8px]">Пополнить</button>
+                        <button class="outline-none w-[164px] h-[33px] cursor-pointer bg-[#EFF6FF] text-[#5347E6] rounded-[8px]">Перевести</button>
+                        <button class="outline-none w-[164px] h-[33px] cursor-pointer bg-[#F9FAFB] text-[#364153] rounded-[8px]">История</button>
+                    </div>
+                </div>
 
 
 
@@ -105,28 +131,7 @@
         <!-- Боковая панель -->
         <div class="aside rounded-t-[30px] lg:rounded-r-[30px] lg:rounded-tl-none xl:rounded-r-[35px] xl:rounded-tl-none pt-6 md:pt-8 lg:pt-10 xl:pt-[62px] flex flex-col gap-6 md:gap-8 lg:gap-8 xl:gap-[63px] px-4 sm:px-6 md:px-8 lg:pl-10 lg:pr-8 xl:pl-[49px] w-full lg:w-[400px] xl:w-[586px] bg-[#FAFAFC] mt-6 md:mt-8 lg:mt-0">
             <div class="aside-content h-full w-full flex flex-col justify-between">
-                <div class="filter-list w-full lg:w-[320px] xl:w-[424px] flex flex-col gap-[30px] md:gap-5 lg:gap-4 xl:gap-5">
-                    <div class="filter-item px-[14px] h-[47px] w-full  Roboto flex items-center justify-between bg-white shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px] text-[16px] text-[#7D7D7D] hover:shadow-[0_4px_12px_0_rgb(16_16_16/0.2)] duration-200 cursor-pointer">
-                        <span class="filter-name">Месяц</span>
-                        <img class="w-[30px] h-[30px]" src="@public/img/Operation/more.svg" alt="">
-                    </div>
-                    <div class="filter-item px-[14px] h-[47px] w-full  Roboto flex items-center justify-between bg-white shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px] text-[16px] text-[#7D7D7D] hover:shadow-[0_4px_12px_0_rgb(16_16_16/0.2)] duration-200 cursor-pointer">
-                        <span class="filter-name">Счет</span>
-                        <img class="w-[30px] h-[30px]" src="@public/img/Operation/more.svg" alt="">
-                    </div>
-                    <div class="filter-item px-[14px] h-[47px] w-full  Roboto flex items-center justify-between bg-white shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px] text-[16px] text-[#7D7D7D] hover:shadow-[0_4px_12px_0_rgb(16_16_16/0.2)] duration-200 cursor-pointer">
-                        <span class="filter-name">Фильтр</span>
-                        <img class="w-[30px] h-[30px]" src="@public/img/Operation/plus.svg" alt="">
-                    </div>
-                    <div class="filter-item px-[14px] h-[47px] w-full  Roboto flex items-center justify-between bg-white shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px] text-[16px] text-[#7D7D7D] hover:shadow-[0_4px_12px_0_rgb(16_16_16/0.2)] duration-200 cursor-pointer">
-                        <span class="filter-name">Без переводов</span>
-                        <img class="w-[30px] h-[30px]" src="@public/img/Operation/more.svg" alt="">
-                    </div> 
-                    <div class="filter-item px-[14px] h-[47px] w-full  Roboto flex items-center justify-between bg-[#101010] shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px] text-[16px] text-white cursor-pointer">
-                        <span class="filter-name">Скачать отчет</span>
-                        <img class="w-[30px] h-[30px]" src="@public/img/Operation/download.svg" alt="">
-                    </div>                                                                                 
-                </div>
+                
                 <div class="bySova w-full items-end flex justify-center text-sm md:text-base lg:text-sm xl:text-[20px] text-[#9CA5A9] mb-[51px]">
                     <span>by sova_v_kosmose</span>
                 </div>

@@ -22,6 +22,12 @@ class IndexController extends Controller
           'title' => "Авторизация"
         ]);
     }
+    public function registration()
+    {
+        return Inertia::render('Auth/Registration', [
+          'title' => "Авторизация"
+        ]);
+    }    
     public function profile()
     {
         return Inertia::render('Profile/Index', [

@@ -3,47 +3,56 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthorizationController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * User's registration.
      */
-    public function index()
+    public function registration(Request $request)
     {
-        //
-    }
+        $data = [
+            "name" => $request->get("name"),
+            "email" => $request->get("email"),
+            "password" => $request->get("password"),
+            "role" => 2,
+            "password_conf" => $request->get("password_conf")
+        ];
+        $user = User::create($data);
+        Auth::login($user);
+        $token = $user->createToken('user_token')->plainTextToken;
+        return redirect()->intended('/dashboard')->with('message', 'Вы зарегистрировлись!');
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
+        
     }
+    /**
+     * User's authorization.
+     */    
+    public function login(Request $request) {
+        $data = [
+            "email"    => $request->get("email"),
+            "password" => $request->get("password")
+        ];
+        if (Auth::attempt($data)) {
+            $request->session()->regenerate();
+            return redirect()->intended('/dashboard')->with('message', 'Вы вошли!');
+        }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
+        return back()->withErrors([
+            'error' => 'Неверные данные.',
+        ]);
     }
+    /**
+     * User's logout.
+     */
+    public function logout(){
+        User::findOrFail(Auth::id())->tokens()->delete();
+        Auth::logout();
+        return redirect("/");
+    }    
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
 }

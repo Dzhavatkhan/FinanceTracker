@@ -2,8 +2,7 @@
     <div class="w-screen min-h-screen bg-[#E1E3F0] flex justify-center items-center p-4">
         <div
             class="bg-white shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] w-full max-w-[665px] min-h-[839px] py-6 px-4 sm:py-8 sm:px-6 md:pt-11 md:px-[60px] md:pb-[42px] rounded-xl">
-            <form class="w-full h-full flex flex-col gap-6 sm:gap-8 md:gap-[45px] items-center"
-                @submit.prevent="submitForm">
+            <form class="w-full h-full flex flex-col gap-6 sm:gap-8 md:gap-[45px] items-center">
                 <h2 class="font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[48px] text-[#2D3436] text-center">
                     Регистрация
                 </h2>
@@ -12,10 +11,10 @@
                     <!-- Поля формы -->
                     <div class="field_item flex flex-col gap-2">
                         <label class="text-lg sm:text-xl md:text-2xl lg:text-[24px] Roboto text-[#36373E] w-full"
-                            for="login">Логин</label>
-                        <input id="login" placeholder="Ваш логин"
+                            for="login">Имя</label>
+                        <input id="login" placeholder="Ваше имя"
                             class="w-full h-10 sm:h-12 md:h-[43px] border border-[#DDDDDD] rounded-lg outline-none px-3 sm:px-4 md:px-[15px] text-sm sm:text-base focus:border-[#137CF9] transition-colors"
-                            type="text" v-model="form.login">
+                            type="text" v-model="form.name">
                     </div>
 
                     <div class="field_item flex flex-col gap-2">
@@ -39,7 +38,7 @@
                             for="confirmPassword">Подтверждение пароля</label>
                         <input id="confirmPassword" placeholder="Подтвердите Ваш пароль"
                             class="w-full h-10 sm:h-12 md:h-[43px] border border-[#DDDDDD] rounded-lg outline-none px-3 sm:px-4 md:px-[15px] text-sm sm:text-base focus:border-[#137CF9] transition-colors"
-                            type="password" v-model="form.confirmPassword">
+                            type="password" v-model="form.password_conf">
                     </div>
 
                     <!-- Капча -->
@@ -105,44 +104,39 @@
 <script setup>
 import { ref, computed, reactive } from 'vue';
 import { YandexSmartCaptcha } from '@gladesinger/vue3-yandex-smartcaptcha';
+import { useForm } from '@inertiajs/vue3';
+
 
 const YANDEX_CLIENT_KEY = 'ysc1_mWwJfW5KYfX8aJCarrfGGbWySlatCeNCM0B0xxHv9ca13391';
-
+const form = useForm({
+    name: '',
+    email: '',
+    password: '',
+    password_conf: '',
+});
 const yaCaptcha = ref(null);
 const captchaToken = ref(null);
 const consentGiven = ref(false);
-
-const form = reactive({
-    login: '',
-    email: '',
-    password: '',
-    confirmPassword: ''
-});
-
-const canSubmit = computed(() => {
-    return consentGiven.value &&
-        captchaToken.value &&
-        form.login &&
-        form.email &&
-        form.password &&
-        form.confirmPassword;
-});
-
 const onCaptchaSuccess = (token) => {
     captchaToken.value = token;
 };
-
 const onCaptchaExpired = () => {
     captchaToken.value = null;
     yaCaptcha.value?.reset();
 };
 
-const submitForm = async () => {
-    if (!canSubmit.value) return;
 
-    // Ваша логика отправки формы
-    console.log('Форма отправлена:', { ...form, captchaToken: captchaToken.value });
-};
+function registration(){
+    form.post("/api/registration", {
+        onSuccess: () => {
+            form.reset();
+        },
+        onError: (error) => {
+            console.log(error);
+        }
+    });
+}
+
 </script>
 
 <style scoped>

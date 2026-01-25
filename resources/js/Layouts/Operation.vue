@@ -94,23 +94,23 @@
                 <div class="filter-list w-full lg:w-[320px] xl:w-[424px] flex flex-col gap-[30px] md:gap-5 lg:gap-4 xl:gap-5">
                     <div class="filter-item px-[14px] h-[47px] w-full  Roboto flex items-center justify-between bg-white shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px] text-[16px] text-[#7D7D7D] hover:shadow-[0_4px_12px_0_rgb(16_16_16/0.2)] duration-200 cursor-pointer">
                         <span class="filter-name">Месяц</span>
-                        <img class="w-[30px] h-[30px]" src="@public/img/Operation/more.svg" alt="">
+                        <img class="w-[30px] h-[30px]" src="@public/img/Layouts/Operation/more.svg" alt="">
                     </div>
                     <div class="filter-item px-[14px] h-[47px] w-full  Roboto flex items-center justify-between bg-white shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px] text-[16px] text-[#7D7D7D] hover:shadow-[0_4px_12px_0_rgb(16_16_16/0.2)] duration-200 cursor-pointer">
                         <span class="filter-name">Счет</span>
-                        <img class="w-[30px] h-[30px]" src="@public/img/Operation/more.svg" alt="">
+                        <img class="w-[30px] h-[30px]" src="@public/img/Layouts/Operation/more.svg" alt="">
                     </div>
                     <div class="filter-item px-[14px] h-[47px] w-full  Roboto flex items-center justify-between bg-white shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px] text-[16px] text-[#7D7D7D] hover:shadow-[0_4px_12px_0_rgb(16_16_16/0.2)] duration-200 cursor-pointer">
                         <span class="filter-name">Фильтр</span>
-                        <img class="w-[30px] h-[30px]" src="@public/img/Operation/plus.svg" alt="">
+                        <img class="w-[30px] h-[30px]" src="@public/img/Layouts/Operation/plus.svg" alt="">
                     </div>
                     <div class="filter-item px-[14px] h-[47px] w-full  Roboto flex items-center justify-between bg-white shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px] text-[16px] text-[#7D7D7D] hover:shadow-[0_4px_12px_0_rgb(16_16_16/0.2)] duration-200 cursor-pointer">
                         <span class="filter-name">Без переводов</span>
-                        <img class="w-[30px] h-[30px]" src="@public/img/Operation/more.svg" alt="">
+                        <img class="w-[30px] h-[30px]" src="@public/img/Layouts/Operation/more.svg" alt="">
                     </div> 
                     <div class="filter-item px-[14px] h-[47px] w-full  Roboto flex items-center justify-between bg-[#101010] shadow-[0_4px_12px_0_rgb(74_96_255/0.2)] rounded-[12px] text-[16px] text-white cursor-pointer">
                         <span class="filter-name">Скачать отчет</span>
-                        <img class="w-[30px] h-[30px]" src="@public/img/Operation/download.svg" alt="">
+                        <img class="w-[30px] h-[30px]" src="@public/img/Layouts/Operation/download.svg" alt="">
                     </div>                                                                                 
                 </div>
                 <div class="bySova w-full items-end flex justify-center text-sm md:text-base lg:text-sm xl:text-[20px] text-[#9CA5A9] mb-[51px]">
